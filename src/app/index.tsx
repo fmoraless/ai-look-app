@@ -125,7 +125,7 @@ export default function Index() {
       >
         <View className="mx-auto w-full max-w-[680px]">
           <View className="flex-row items-center justify-between pb-7 pt-5">
-            <Text className="font-bold text-[28px] italic tracking-[-1px] text-violet">
+            <Text className="font-bold text-[28px] italic tracking-[-1px] text-primary">
               Drape
             </Text>
             <Typography variant="caption">Design system</Typography>

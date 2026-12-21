@@ -15,6 +15,10 @@ module.exports = {
   foregroundMuted: palette.slate,
 
   border: palette.line,
+  divider: palette.line,
+
+  // Modal scrim. Always paired with opacity (bg-backdrop opacity-40).
+  backdrop: palette.ink,
 
   disabled: palette.fog,
   disabledForeground: palette.silver,

@@ -216,7 +216,7 @@ export function ListRow({
       accessibilityRole="button"
       accessibilityLabel={name}
       onPress={onPress}
-      className="min-h-[64px] flex-row items-center border-b border-border py-2"
+      className="min-h-[64px] flex-row items-center border-b border-divider py-2"
     >
       <Image
         source={image}
@@ -307,7 +307,7 @@ export function Section({
   children: ReactNode;
 }) {
   return (
-    <View className="border-t border-border py-6">
+    <View className="border-t border-divider py-6">
       <Typography variant="heading" className="mb-4">
         {title}
       </Typography>
