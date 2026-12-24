@@ -2,6 +2,7 @@ import { Image, type ImageSource } from "expo-image";
 import {
   ArrowRight,
   Check,
+  ChevronLeft,
   ChevronRight,
   Heart,
   Search,
@@ -17,6 +18,7 @@ import {
   type TextInputProps,
   type TextProps,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import colors from "@/colors";
 
@@ -24,6 +26,7 @@ const textStyles = {
   title: "font-semibold text-[24px] leading-[31px] text-foreground",
   heading: "font-semibold text-[18px] leading-[25px] text-foreground",
   body: "font-inter text-[15px] leading-[22px] text-foreground",
+  subtitle: "font-inter text-[15px] leading-[22px] text-foreground-muted",
   label: "font-inter text-[13px] leading-[19px] text-foreground",
   caption: "font-inter text-[13px] leading-[19px] text-foreground-muted",
 } as const;
@@ -359,5 +362,174 @@ export function Section({
       </Typography>
       {children}
     </View>
+  );
+}
+
+export function Wordmark({ className = "" }: { className?: string }) {
+  return (
+    <Text
+      className={`font-bold text-[28px] italic tracking-[-1px] text-primary ${className}`}
+    >
+      Drape
+    </Text>
+  );
+}
+
+export function Screen({
+  children,
+  className = "",
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <SafeAreaView className="flex-1 bg-background">
+      <View
+        className={`w-full max-w-[480px] flex-1 self-center px-6 ${className}`}
+      >
+        {children}
+      </View>
+    </SafeAreaView>
+  );
+}
+
+export function ProgressSteps({
+  total,
+  current,
+}: {
+  total: number;
+  current: number;
+}) {
+  return (
+    <View
+      accessibilityRole="progressbar"
+      accessibilityLabel={`Step ${current} of ${total}`}
+      className="flex-row gap-1.5"
+    >
+      {Array.from({ length: total }, (_, index) => (
+        <View
+          key={index}
+          className={`h-1 w-[50px] rounded-full ${
+            index < current ? "bg-primary" : "bg-border"
+          }`}
+        />
+      ))}
+    </View>
+  );
+}
+
+export function OnboardingHeader({
+  step,
+  total,
+  onBack,
+  onSkip,
+}: {
+  step: number;
+  total: number;
+  onBack: () => void;
+  onSkip: () => void;
+}) {
+  return (
+    <View className="h-12 flex-row items-center">
+      <View className="w-16 items-start">
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
+          onPress={onBack}
+          className="h-11 w-11 items-start justify-center"
+        >
+          <ChevronLeft size={24} color={colors.foreground} strokeWidth={1.7} />
+        </Pressable>
+      </View>
+      <View className="flex-1 items-center">
+        <ProgressSteps total={total} current={step} />
+      </View>
+      <View className="w-16 items-end">
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Skip"
+          onPress={onSkip}
+          className="h-11 items-end justify-center"
+        >
+          <Typography variant="subtitle">Skip</Typography>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
+export function ImageChoiceCard({
+  label,
+  image,
+  selected,
+  onPress,
+  className = "",
+}: {
+  label: string;
+  image: ImageSource;
+  selected: boolean;
+  onPress: () => void;
+  className?: string;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="checkbox"
+      accessibilityLabel={label}
+      accessibilityState={{ checked: selected }}
+      onPress={onPress}
+      className={className}
+    >
+      <View className="aspect-[1.16] overflow-hidden rounded-2xl bg-media">
+        <Image
+          source={image}
+          contentFit="cover"
+          style={{ width: "100%", height: "100%" }}
+        />
+        {selected && <CheckBadge className="absolute right-2 top-2" />}
+      </View>
+      <Typography variant="label" className="mt-1.5">
+        {label}
+      </Typography>
+    </Pressable>
+  );
+}
+
+export function ChoiceRow({
+  label,
+  image,
+  selected,
+  onPress,
+  divider = true,
+}: {
+  label: string;
+  image: ImageSource;
+  selected: boolean;
+  onPress: () => void;
+  divider?: boolean;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="checkbox"
+      accessibilityLabel={label}
+      accessibilityState={{ checked: selected }}
+      onPress={onPress}
+      className={`min-h-[72px] flex-row items-center py-2 ${
+        divider ? "border-b border-divider" : ""
+      }`}
+    >
+      <View className="h-14 w-[73px] overflow-hidden rounded-lg bg-media">
+        <Image
+          source={image}
+          contentFit="cover"
+          style={{ width: "100%", height: "100%" }}
+        />
+      </View>
+      <Typography className="ml-4 flex-1">{label}</Typography>
+      {selected ? (
+        <CheckBadge size={26} />
+      ) : (
+        <View className="h-[26px] w-[26px] rounded-full border-[1.5px] border-border-strong" />
+      )}
+    </Pressable>
   );
 }
