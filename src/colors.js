@@ -15,6 +15,8 @@ module.exports = {
   foregroundMuted: palette.slate,
 
   border: palette.line,
+  // Unselected checkbox / radio rings, which must stay visible on surface.
+  borderStrong: palette.mist,
   divider: palette.line,
 
   // Modal scrim. Always paired with opacity (bg-backdrop opacity-40).
