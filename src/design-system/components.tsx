@@ -24,6 +24,7 @@ const textStyles = {
   title: "font-semibold text-[24px] leading-[31px] text-foreground",
   heading: "font-semibold text-[18px] leading-[25px] text-foreground",
   body: "font-inter text-[15px] leading-[22px] text-foreground",
+  label: "font-inter text-[13px] leading-[19px] text-foreground",
   caption: "font-inter text-[13px] leading-[19px] text-foreground-muted",
 } as const;
 
@@ -118,15 +119,42 @@ export function Chip({
   );
 }
 
+export function CheckBadge({
+  size = 24,
+  className = "",
+}: {
+  size?: number;
+  className?: string;
+}) {
+  return (
+    <View
+      className={`items-center justify-center rounded-full border-2 border-surface bg-primary ${className}`}
+      style={{ width: size, height: size }}
+    >
+      <Check
+        size={size * 0.58}
+        color={colors.primaryForeground}
+        strokeWidth={2.5}
+      />
+    </View>
+  );
+}
+
 export function ColorSwatch({
   label,
   color,
+  image,
   selected,
+  showLabel = false,
   onPress,
 }: {
   label: string;
-  color: string;
+  /** Data color (garment color). Ignored when `image` is set. */
+  color?: string;
+  /** Fabric photo shown inside the circle. */
+  image?: ImageSource;
   selected: boolean;
+  showLabel?: boolean;
   onPress: () => void;
 }) {
   return (
@@ -135,13 +163,31 @@ export function ColorSwatch({
       accessibilityRole="button"
       accessibilityState={{ selected }}
       onPress={onPress}
-      className="relative h-16 w-16 rounded-full"
-      style={{ backgroundColor: color }}
+      className="items-center"
     >
-      {selected && (
-        <View className="absolute -right-0.5 -top-0.5 h-6 w-6 items-center justify-center rounded-full border-2 border-background bg-primary">
-          <Check size={14} color={colors.primaryForeground} strokeWidth={2.5} />
+      <View
+        className={`h-[76px] w-[76px] rounded-full border-2 p-[3px] ${
+          selected ? "border-primary" : "border-transparent"
+        }`}
+      >
+        <View
+          className="flex-1 overflow-hidden rounded-full"
+          style={color && !image ? { backgroundColor: color } : undefined}
+        >
+          {image && (
+            <Image
+              source={image}
+              contentFit="cover"
+              style={{ width: "100%", height: "100%" }}
+            />
+          )}
         </View>
+        {selected && <CheckBadge className="absolute -right-1.5 -top-1.5" />}
+      </View>
+      {showLabel && (
+        <Typography variant="label" className="mt-1.5">
+          {label}
+        </Typography>
       )}
     </Pressable>
   );
