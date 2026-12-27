@@ -1,7 +1,9 @@
 import { Image } from "expo-image";
-import { router } from "expo-router";
-import { View } from "react-native";
+import { Redirect, router } from "expo-router";
+import { Pressable, View } from "react-native";
 
+import { afterAuthRoute } from "@/auth/auth-ui";
+import { useAuth } from "@/auth/context";
 import {
   Button,
   Screen,
@@ -11,6 +13,13 @@ import {
 import { photos } from "@/onboarding/data";
 
 export default function Welcome() {
+  const { status, profile } = useAuth();
+
+  // Returning users skip the welcome screen.
+  if (status === "signedIn") {
+    return <Redirect href={afterAuthRoute(profile)} />;
+  }
+
   return (
     <Screen>
       <View className="items-center pb-5 pt-3">
@@ -45,13 +54,15 @@ export default function Welcome() {
         <Typography variant="caption" className="text-foreground">
           Already a member?{" "}
         </Typography>
-        <Typography
-          variant="caption"
+        <Pressable
           accessibilityRole="link"
-          className="font-medium text-primary"
+          onPress={() => router.push("/log-in")}
+          className="min-h-[44px] justify-center"
         >
-          Log in
-        </Typography>
+          <Typography variant="caption" className="font-medium text-primary">
+            Log in
+          </Typography>
+        </Pressable>
       </View>
     </Screen>
   );

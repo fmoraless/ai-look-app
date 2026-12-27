@@ -8,6 +8,7 @@ import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 
+import { AuthProvider } from "@/auth/context";
 import { OnboardingProvider } from "@/onboarding/context";
 
 export default function RootLayout() {
@@ -22,9 +23,11 @@ export default function RootLayout() {
   if (!loaded) return null;
 
   return (
-    <OnboardingProvider>
-      <StatusBar style="dark" />
-      <Stack screenOptions={{ headerShown: false }} />
-    </OnboardingProvider>
+    <AuthProvider>
+      <OnboardingProvider>
+        <StatusBar style="dark" />
+        <Stack screenOptions={{ headerShown: false }} />
+      </OnboardingProvider>
+    </AuthProvider>
   );
 }

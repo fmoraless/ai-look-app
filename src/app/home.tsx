@@ -1,21 +1,25 @@
-import { router } from "expo-router";
+import { Redirect, router } from "expo-router";
 import { View } from "react-native";
 
+import { useAuth } from "@/auth/context";
 import {
   Button,
   Screen,
   Typography,
   Wordmark,
 } from "@/design-system/components";
-import { useOnboarding } from "@/onboarding/context";
 
 function count(value: number, noun: string) {
   return `${value} ${noun}${value === 1 ? "" : "s"}`;
 }
 
-// Destination for the end of onboarding until the wardrobe screens exist.
+// Destination after onboarding. Preferences come from the server profile,
+// so they survive app restarts.
 export default function Home() {
-  const { selections, reset } = useOnboarding();
+  const { status, profile, signOut } = useAuth();
+
+  if (status === "loading") return null;
+  if (status === "signedOut" || !profile) return <Redirect href="/" />;
 
   return (
     <Screen>
@@ -27,15 +31,15 @@ export default function Home() {
           Your wardrobe is ready.
         </Typography>
         <Typography variant="subtitle" className="mt-2 text-center">
-          {`Saved ${count(selections.styles.length, "style")}, ${count(selections.colors.length, "color")}, and ${count(selections.occasions.length, "occasion")}.`}
+          {`Saved ${count(profile.styles.length, "style")}, ${count(profile.colors.length, "color")}, and ${count(profile.occasions.length, "occasion")}.`}
         </Typography>
       </View>
       <View className="pb-4">
         <Button
-          label="Start over"
+          label="Log out"
           variant="secondary"
-          onPress={() => {
-            reset();
+          onPress={async () => {
+            await signOut();
             router.replace("/");
           }}
         />
