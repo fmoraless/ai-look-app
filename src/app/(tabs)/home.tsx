@@ -1,22 +1,16 @@
-import { Redirect, router } from "expo-router";
+import { Redirect } from "expo-router";
 import { View } from "react-native";
 
 import { useAuth } from "@/auth/context";
-import {
-  Button,
-  Screen,
-  Typography,
-  Wordmark,
-} from "@/design-system/components";
+import { Screen, Typography, Wordmark } from "@/design-system/components";
 
 function count(value: number, noun: string) {
   return `${value} ${noun}${value === 1 ? "" : "s"}`;
 }
 
-// Destination after onboarding. Preferences come from the server profile,
-// so they survive app restarts.
+// First tab. Preferences come from the server profile, so they survive app restarts.
 export default function Home() {
-  const { status, profile, signOut } = useAuth();
+  const { status, profile } = useAuth();
 
   if (status === "loading") return null;
   if (status === "signedOut" || !profile) return <Redirect href="/" />;
@@ -33,16 +27,6 @@ export default function Home() {
         <Typography variant="subtitle" className="mt-2 text-center">
           {`Saved ${count(profile.styles.length, "style")}, ${count(profile.colors.length, "color")}, and ${count(profile.occasions.length, "occasion")}.`}
         </Typography>
-      </View>
-      <View className="pb-4">
-        <Button
-          label="Log out"
-          variant="secondary"
-          onPress={async () => {
-            await signOut();
-            router.replace("/");
-          }}
-        />
       </View>
     </Screen>
   );
