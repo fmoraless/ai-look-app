@@ -25,6 +25,26 @@ In the output, you'll find options to open the app in a
 
 You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
 
+## Design system
+
+The home screen is an interactive component gallery based on the Drape reference.
+It is a preview, not a connected wardrobe flow. The garment thumbnails are small
+crops from the supplied reference and should be replaced with product photography.
+
+- Colors live in two files. `src/palette.json` holds raw hex values (`violet`,
+  `ink`, ...). `src/colors.js` assigns them to semantic roles (`primary`,
+  `foreground`, `border`, ...). `tailwind.config.js` reads both, so every entry
+  is a utility: `bg-violet` (raw) and `bg-primary`, `text-foreground-muted`,
+  `border-border` (semantic; camelCase roles become kebab-case classes).
+  Components use the semantic classes. For props that need a color value, such
+  as icons, `import colors from "@/colors"`. Restart Metro with `--clear` after
+  changing either file.
+- Import typography, buttons, chips, color swatches, search fields, garment cards,
+  list rows, product tiles, and the controlled tab bar from
+  `src/design-system/components.tsx`. Their interaction state belongs to the caller.
+- Inter is loaded in the root layout; use the `font-inter`, `font-medium`,
+  `font-semibold`, and `font-bold` classes for its supplied weights.
+
 ## Get a fresh project
 
 When you're ready, run:
@@ -37,7 +57,9 @@ This command will move the starter code to the **example** directory and create 
 
 ### Other setup steps
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
+- Run `npm run lint` to check code with ESLint and Prettier.
+- Run `npm run format:check` to check formatting, or `npm run format` to apply it.
+- VS Code users can install the recommended ESLint and Prettier extensions to lint and format on save.
 - If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
 - Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
 

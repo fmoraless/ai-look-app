@@ -1,0 +1,9 @@
+.expo/
+.github/modernize/.runtime/
+assets/expo.icon/
+dist/
+web-build/
+coverage/
+ios/
+android/
+nativewind-env.d.ts

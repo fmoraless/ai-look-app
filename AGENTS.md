@@ -21,7 +21,20 @@ npx expo-doctor             # diagnose dependency and config issues
 npx expo install --fix      # fix incompatible package versions
 ```
 
-Run lint and typecheck before declaring any task done.
+Run lint and typecheck before declaring any task done. For UI work, also run the design-system violation check in [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md#10-verifying-compliance).
+
+## Design system
+
+**Before creating or changing any UI, read [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md).** It defines the color roles, typography, shape, and component catalog. The visual reference is the Drape design-system sheet and its live version is the gallery in `src/app/design-system.tsx` (route `/design-system`).
+
+Colors are configured in three layers: `src/palette.json` (raw hex) -> `src/colors.js` (semantic roles) -> `tailwind.config.js` (exposes both as Tailwind utilities).
+
+- Style with **semantic classes only**: `text-foreground`, `bg-surface`, `bg-background`, `bg-primary` + `text-primary-foreground`, `border-border` (controls), `border-divider` (separators), `bg-backdrop opacity-40` (modal scrim), `bg-disabled`. Never use raw palette classes (`bg-violet`), Tailwind default colors (`bg-gray-100`), arbitrary values (`bg-[#593BE8]`), or hex literals in UI code.
+- Colors needed as prop values (icons, `placeholderTextColor`) come from `import colors from "@/colors"`.
+- Reuse components from `@/design-system/components` (`Typography`, `Button`, `Chip`, `ColorSwatch`, `SearchField`, `GarmentCard`, `ListRow`, `ProductTile`, `TabBar`, `Section`). Do not recreate them or add a third-party UI library. New components go in `src/design-system/`, follow the checklist in DESIGN_SYSTEM.md, and get an example in the gallery (`src/app/design-system.tsx`).
+- Render text with `<Typography variant="title | heading | body | caption">`; the typeface is Inter.
+- Need a color that has no role? Add the hex to `src/palette.json`, then assign a role in `src/colors.js`. Do not hardcode it. Restart Metro with `npx expo start --clear` after changing either file.
+- Verify with the grep in DESIGN_SYSTEM.md section 10 (expected: no matches) in addition to lint and typecheck.
 
 ## Navigation & Routing
 
