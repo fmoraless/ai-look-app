@@ -17,7 +17,10 @@ type OnboardingKey = keyof OnboardingSelections;
 
 type OnboardingContextValue = {
   selections: OnboardingSelections;
+  // True once the user has finished the three onboarding steps.
+  completed: boolean;
   toggle: (key: OnboardingKey, id: string) => void;
+  markCompleted: () => void;
   reset: () => void;
 };
 
@@ -25,8 +28,11 @@ const empty: OnboardingSelections = { styles: [], colors: [], occasions: [] };
 
 const OnboardingContext = createContext<OnboardingContextValue | null>(null);
 
+// Holds onboarding choices in memory until the user signs up or logs in;
+// they are saved to the server at that point (see useFinishAuth).
 export function OnboardingProvider({ children }: { children: ReactNode }) {
   const [selections, setSelections] = useState(empty);
+  const [completed, setCompleted] = useState(false);
 
   const toggle = useCallback((key: OnboardingKey, id: string) => {
     setSelections((current) => ({
@@ -37,11 +43,16 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
     }));
   }, []);
 
-  const reset = useCallback(() => setSelections(empty), []);
+  const markCompleted = useCallback(() => setCompleted(true), []);
+
+  const reset = useCallback(() => {
+    setSelections(empty);
+    setCompleted(false);
+  }, []);
 
   const value = useMemo(
-    () => ({ selections, toggle, reset }),
-    [selections, toggle, reset],
+    () => ({ selections, completed, toggle, markCompleted, reset }),
+    [selections, completed, toggle, markCompleted, reset],
   );
 
   return (
