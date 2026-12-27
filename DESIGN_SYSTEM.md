@@ -167,6 +167,7 @@ Import everything from `@/design-system/components`.
 | `ProductTile` | `image`, `label`                                                                    | Image-only tile in a 3-column grid                                |
 | `TabBar<T>`   | `items` (`{ key, label, icon }[]`), `selected`, `onSelect`                          | Bottom navigation, 4 items                                        |
 | `Section`     | `title`, `children`                                                                 | A titled block separated by a divider                             |
+| `TextField`   | `label`, `icon`, `secure`, `hint`, TextInput props                                  | Labeled form inputs (email, password with show/hide, name)        |
 
 State is always **controlled by the caller** (`selected`, `saved`, `value`).
 Components never own business state.
@@ -198,7 +199,7 @@ Layout patterns from the reference:
 4. Props are typed, state is controlled, `Pressable`s meet section 7 and the
    40 px minimum.
 5. Icon colors come from `colors` (`@/colors`).
-6. Add an example to the gallery (`src/app/index.tsx`) and a row to section 6.
+6. Add an example to the gallery (`src/app/design-system.tsx`) and a row to section 6.
 7. Run the verification in section 10.
 
 ## 9. Changing or adding colors
@@ -221,7 +222,7 @@ Expected output: **no matches**.
 grep -rnE "\b(bg|text|border|fill|stroke|ring|divide|outline|shadow|placeholder|decoration|accent|caret)-(violet|lilac|ink|slate|line|white|black|snow|fog|silver|sand|cream|brown|denim|sage|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|purple|fuchsia|pink|rose)(-[0-9]+)?\b|#[0-9A-Fa-f]{3,8}\b" src/design-system src/app
 ```
 
-The only allowed exceptions are in the gallery: `src/app/index.tsx` imports
+The only allowed exceptions are in the gallery: `src/app/design-system.tsx` imports
 `palette.json` to display raw swatches and garment colors as data.
 
 Then run `npx tsc --noEmit` and `npx expo lint`.

@@ -4,6 +4,8 @@ import {
   Ellipsis,
   Heart,
   House,
+  Lock,
+  Mail,
   Plus,
   Search,
   Share,
@@ -26,6 +28,7 @@ import {
   SearchField,
   Section,
   TabBar,
+  TextField,
   Typography,
   type TabItem,
 } from "@/design-system/components";
@@ -97,6 +100,34 @@ const tabs: readonly TabItem<Tab>[] = [
   { key: "try-on", label: "Try on", icon: Shirt },
   { key: "saved", label: "Saved", icon: Bookmark },
 ];
+
+function TextFieldDemo() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  return (
+    <View className="gap-4">
+      <TextField
+        label="Email address"
+        icon={Mail}
+        value={email}
+        onChangeText={setEmail}
+        keyboardType="email-address"
+        autoCapitalize="none"
+        placeholder="you@example.com"
+      />
+      <TextField
+        label="Password"
+        icon={Lock}
+        secure
+        value={password}
+        onChangeText={setPassword}
+        placeholder="Password"
+        hint="At least 8 characters"
+      />
+    </View>
+  );
+}
 
 export default function Index() {
   const [category, setCategory] = useState("All");
@@ -209,6 +240,10 @@ export default function Index() {
                 <Typography variant="caption">{preview}</Typography>
               )}
             </View>
+          </Section>
+
+          <Section title="Text fields">
+            <TextFieldDemo />
           </Section>
 
           <Section title="Selection">

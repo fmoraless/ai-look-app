@@ -4,11 +4,13 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  Eye,
+  EyeOff,
   Heart,
   Search,
   type LucideIcon,
 } from "lucide-react-native";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import {
   Pressable,
   Text,
@@ -531,5 +533,58 @@ export function ChoiceRow({
         <View className="h-[26px] w-[26px] rounded-full border-[1.5px] border-border-strong" />
       )}
     </Pressable>
+  );
+}
+
+export function TextField({
+  label,
+  icon: Icon,
+  secure = false,
+  hint,
+  ...props
+}: TextInputProps & {
+  label: string;
+  icon: LucideIcon;
+  /** Masks the value and shows a show/hide toggle. */
+  secure?: boolean;
+  hint?: string;
+}) {
+  const [visible, setVisible] = useState(false);
+
+  return (
+    <View className="gap-1.5">
+      <Typography variant="label" className="font-medium">
+        {label}
+      </Typography>
+      <View className="min-h-[48px] flex-row items-center rounded-xl border border-border bg-surface px-4">
+        <Icon size={19} color={colors.foregroundMuted} strokeWidth={1.7} />
+        <TextInput
+          accessibilityLabel={label}
+          placeholderTextColor={colors.foregroundMuted}
+          secureTextEntry={secure && !visible}
+          className="ml-3 flex-1 py-3 font-inter text-[15px] text-foreground"
+          {...props}
+        />
+        {secure && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={visible ? "Hide password" : "Show password"}
+            onPress={() => setVisible((current) => !current)}
+            className="h-11 w-11 items-center justify-center"
+          >
+            {visible ? (
+              <EyeOff
+                size={19}
+                color={colors.foregroundMuted}
+                strokeWidth={1.7}
+              />
+            ) : (
+              <Eye size={19} color={colors.foregroundMuted} strokeWidth={1.7} />
+            )}
+          </Pressable>
+        )}
+      </View>
+      {hint && <Typography variant="caption">{hint}</Typography>}
+    </View>
   );
 }
