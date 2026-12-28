@@ -9,6 +9,7 @@ import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 
 import { AuthProvider } from "@/auth/context";
+import { ClosetProvider } from "@/closet/context";
 import { OnboardingProvider } from "@/onboarding/context";
 
 export default function RootLayout() {
@@ -25,8 +26,10 @@ export default function RootLayout() {
   return (
     <AuthProvider>
       <OnboardingProvider>
-        <StatusBar style="dark" />
-        <Stack screenOptions={{ headerShown: false }} />
+        <ClosetProvider>
+          <StatusBar style="dark" />
+          <Stack screenOptions={{ headerShown: false }} />
+        </ClosetProvider>
       </OnboardingProvider>
     </AuthProvider>
   );

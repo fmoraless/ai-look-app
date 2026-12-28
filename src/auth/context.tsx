@@ -45,6 +45,8 @@ type AuthContextValue = {
   saveOnboarding: (
     input: Pick<Profile, "styles" | "colors" | "occasions">,
   ) => Promise<void>;
+  // Bearer token for this app's API routes. Null when signed out.
+  getToken: () => string | null;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -143,6 +145,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  const getToken = useCallback(() => tokenRef.current, []);
+
   const value = useMemo<AuthContextValue>(
     () => ({
       status,
@@ -153,6 +157,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signInWithGoogle: signInGoogle,
       signOut,
       saveOnboarding,
+      getToken,
     }),
     [
       status,
@@ -163,6 +168,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signInGoogle,
       signOut,
       saveOnboarding,
+      getToken,
     ],
   );
 
