@@ -112,20 +112,27 @@ export async function cropAll(analysis: Analysis): Promise<CroppedItem[]> {
   return cropped;
 }
 
-// Uploads one PNG per garment directly to storage, using links made by the server.
+// Each garment gets its own item id from the server. The crop is stored in the
+// slot for its detected view (front or side).
+type Uploaded = {
+  item: DetectedItem;
+  itemId: string;
+  view: DetectedItem["view"];
+};
+
 export async function uploadCropped(
   token: string,
   cropped: CroppedItem[],
-): Promise<{ item: DetectedItem; key: string }[]> {
+): Promise<Uploaded[]> {
   const { uploads } = await apiFetch<{
-    uploads: { key: string; url: string }[];
+    uploads: { itemId: string; view: DetectedItem["view"]; url: string }[];
   }>("/api/closet/uploads", {
     method: "POST",
-    body: { count: cropped.length },
+    body: { views: cropped.map(({ item }) => item.view) },
     token,
   });
 
-  const results: { item: DetectedItem; key: string }[] = [];
+  const results: Uploaded[] = [];
   for (let index = 0; index < cropped.length; index++) {
     const { item, uri } = cropped[index];
     const upload = uploads[index];
@@ -137,14 +144,14 @@ export async function uploadCropped(
     if (response.status < 200 || response.status >= 300) {
       throw new Error("Upload failed. Try again.");
     }
-    results.push({ item, key: upload.key });
+    results.push({ item, itemId: upload.itemId, view: upload.view });
   }
   return results;
 }
 
 export async function saveToCloset(
   token: string,
-  uploaded: { item: DetectedItem; key: string }[],
+  uploaded: Uploaded[],
 ): Promise<ClosetItem[]> {
   const { items } = await apiFetch<{ items: ClosetItem[] }>(
     "/api/closet/items",
@@ -152,12 +159,12 @@ export async function saveToCloset(
       method: "POST",
       token,
       body: {
-        items: uploaded.map(({ item, key }) => ({
-          imageKey: key,
+        items: uploaded.map(({ item, itemId, view }) => ({
+          itemId,
+          view,
           name: item.name,
           category: item.category,
           color: item.color,
-          view: item.view,
           productId: item.productId,
           box: item.box,
         })),

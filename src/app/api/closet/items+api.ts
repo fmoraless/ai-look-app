@@ -14,7 +14,7 @@ export async function GET(request: Request) {
   return Response.json({ items: await listClosetItems(user.id) });
 }
 
-// POST /api/closet/items: saves garments whose images are already uploaded.
+// POST /api/closet/items: saves garments whose view image is already uploaded.
 export async function POST(request: Request) {
   const user = await getSessionUser(request);
   if (!user) {
@@ -22,7 +22,7 @@ export async function POST(request: Request) {
   }
 
   const body = await request.json().catch(() => null);
-  const parsed = parseSaveInput(body, user.id);
+  const parsed = parseSaveInput(body);
   if (!parsed.ok) {
     return Response.json({ message: parsed.message }, { status: 400 });
   }

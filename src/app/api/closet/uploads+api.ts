@@ -1,10 +1,11 @@
 import { getSessionUser } from "@/server/auth";
-import { newClosetKey, uploadUrl } from "@/server/storage";
+import { closetImageKey, uploadUrl } from "@/server/storage";
 
 const MAX_FILES_PER_REQUEST = 20;
 
-// POST /api/closet/uploads: presigned PUT links, one per cropped garment.
-// The device uploads straight to storage; the file never passes through here.
+// POST /api/closet/uploads: mints one item id per garment and a presigned PUT
+// link for its view slot (closet/{userId}/{itemId}/{view}.png). The device uploads
+// straight to storage; the file never passes through here.
 export async function POST(request: Request) {
   const user = await getSessionUser(request);
   if (!user) {
@@ -12,25 +13,28 @@ export async function POST(request: Request) {
   }
 
   const body = (await request.json().catch(() => null)) as {
-    count?: unknown;
+    views?: unknown;
   } | null;
-  const count = body?.count;
+  const views = body?.views;
   if (
-    typeof count !== "number" ||
-    !Number.isInteger(count) ||
-    count < 1 ||
-    count > MAX_FILES_PER_REQUEST
+    !Array.isArray(views) ||
+    views.length < 1 ||
+    views.length > MAX_FILES_PER_REQUEST ||
+    views.some((view) => view !== "front" && view !== "side")
   ) {
     return Response.json(
-      { message: `count must be 1 to ${MAX_FILES_PER_REQUEST}.` },
+      {
+        message: `views must be 1 to ${MAX_FILES_PER_REQUEST} entries of "front" or "side".`,
+      },
       { status: 400 },
     );
   }
 
   const uploads = await Promise.all(
-    Array.from({ length: count }, async () => {
-      const key = newClosetKey(user.id);
-      return { key, url: await uploadUrl(key, "image/png") };
+    (views as ("front" | "side")[]).map(async (view) => {
+      const itemId = globalThis.crypto.randomUUID();
+      const key = closetImageKey(user.id, itemId, view);
+      return { itemId, view, url: await uploadUrl(key, "image/png") };
     }),
   );
   return Response.json({ uploads });

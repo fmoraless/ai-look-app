@@ -1,7 +1,7 @@
 import { FlatList, View, type ListRenderItem } from "react-native";
 import type { ReactElement } from "react";
 
-import type { ClosetItem } from "@/closet/types";
+import { primaryImageUrl, type ClosetItem } from "@/closet/types";
 import { ProductTile, Typography } from "@/design-system/components";
 
 // Two-up grid of garments. The header and empty state scroll with the items.
@@ -21,7 +21,7 @@ export function ClosetGrid({
   const renderItem: ListRenderItem<ClosetItem> = ({ item }) => (
     <View className="mb-5 w-[48%]">
       <ProductTile
-        image={{ uri: item.imageUrl }}
+        image={{ uri: primaryImageUrl(item) ?? undefined }}
         label={`${item.name}${item.color ? `, ${item.color}` : ""}`}
       />
       <Typography className="mt-2 font-medium" numberOfLines={1}>

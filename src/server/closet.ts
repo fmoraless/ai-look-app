@@ -10,16 +10,18 @@ import {
 } from "@/closet/types";
 import { db } from "@/server/db/client";
 import { closetItems } from "@/server/db/schema";
-import { downloadUrl, isClosetKeyOf } from "@/server/storage";
+import { closetImageKey, downloadUrl } from "@/server/storage";
 
 const MAX_ITEMS_PER_SAVE = 20;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export type SaveInput = {
-  imageKey: string;
+  // Minted by POST /api/closet/uploads. The image key is derived from it on the server.
+  itemId: string;
+  view: View;
   name: string;
   category: Category;
   color: string;
-  view: View;
   productId: string | null;
   box: Box;
 }[];
@@ -35,9 +37,9 @@ function isBox(value: unknown): value is Box {
   );
 }
 
-// Checks every field before writing. Keys must point into this user's folder,
-// so a user cannot attach someone else's file to their closet.
-export function parseSaveInput(body: unknown, userId: string): ParseResult {
+// Checks every field before writing. The client sends item ids and views only;
+// image keys are built here, so a user can only ever point at their own folders.
+export function parseSaveInput(body: unknown): ParseResult {
   const list = (body as { items?: unknown } | null)?.items;
   if (!Array.isArray(list) || list.length === 0) {
     return { ok: false, message: "items must be a non-empty array." };
@@ -51,11 +53,8 @@ export function parseSaveInput(body: unknown, userId: string): ParseResult {
 
   const value: SaveInput = [];
   for (const raw of list as Record<string, unknown>[]) {
-    if (
-      typeof raw.imageKey !== "string" ||
-      !isClosetKeyOf(raw.imageKey, userId)
-    ) {
-      return { ok: false, message: "Invalid image key." };
+    if (typeof raw.itemId !== "string" || !UUID.test(raw.itemId)) {
+      return { ok: false, message: "Invalid item id." };
     }
     if (typeof raw.name !== "string" || !raw.name.trim()) {
       return { ok: false, message: "Each item needs a name." };
@@ -73,11 +72,11 @@ export function parseSaveInput(body: unknown, userId: string): ParseResult {
       return { ok: false, message: "box must be 4 integers from 0 to 1000." };
     }
     value.push({
-      imageKey: raw.imageKey,
+      itemId: raw.itemId,
+      view: raw.view as View,
       name: raw.name.trim().slice(0, 80),
       category: raw.category as Category,
       color: typeof raw.color === "string" ? raw.color.slice(0, 40) : "",
-      view: raw.view as View,
       productId: typeof raw.productId === "string" ? raw.productId : null,
       box: raw.box,
     });
@@ -91,7 +90,24 @@ export async function saveClosetItems(
 ): Promise<ClosetItem[]> {
   const rows = await db
     .insert(closetItems)
-    .values(input.map((item) => ({ ...item, userId })))
+    .values(
+      input.map((item) => {
+        const key = closetImageKey(userId, item.itemId, item.view);
+        return {
+          id: item.itemId,
+          userId,
+          name: item.name,
+          category: item.category,
+          color: item.color,
+          view: item.view,
+          productId: item.productId,
+          box: item.box,
+          // Only the slot for this item's view is filled; the other waits for generation.
+          frontImageKey: item.view === "front" ? key : null,
+          sideImageKey: item.view === "side" ? key : null,
+        };
+      }),
+    )
     .returning();
 
   return Promise.all(rows.map(toClosetItem));
@@ -117,7 +133,10 @@ async function toClosetItem(
     view: row.view as View,
     productId: row.productId,
     box: row.box as Box,
-    imageUrl: await downloadUrl(row.imageKey),
+    frontImageUrl: row.frontImageKey
+      ? await downloadUrl(row.frontImageKey)
+      : null,
+    sideImageUrl: row.sideImageKey ? await downloadUrl(row.sideImageKey) : null,
     createdAt: row.createdAt.toISOString(),
   };
 }

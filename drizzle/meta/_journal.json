@@ -15,6 +15,13 @@
       "when": 1798346869517,
       "tag": "0001_careful_demogoblin",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798433426220,
+      "tag": "0002_closet_item_image_slots",
+      "breakpoints": true
     }
   ]
 }

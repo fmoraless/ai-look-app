@@ -39,7 +39,15 @@ export type ClosetItem = {
   view: View;
   productId: string | null;
   box: Box;
-  // Short-lived signed link to the cropped image.
-  imageUrl: string;
+  // Short-lived signed links. Each is null until that view exists.
+  frontImageUrl: string | null;
+  sideImageUrl: string | null;
   createdAt: string;
 };
+
+// The image to show in lists: the front view when there is one.
+export function primaryImageUrl(
+  item: Pick<ClosetItem, "frontImageUrl" | "sideImageUrl">,
+): string | null {
+  return item.frontImageUrl ?? item.sideImageUrl;
+}

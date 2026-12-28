@@ -37,13 +37,15 @@ function s3() {
 const UPLOAD_TTL_SECONDS = 15 * 60;
 const DOWNLOAD_TTL_SECONDS = 60 * 60;
 
-// Each user's files live under their own prefix.
-export function newClosetKey(userId: string) {
-  return `closet/${userId}/${globalThis.crypto.randomUUID()}.png`;
-}
-
-export function isClosetKeyOf(key: string, userId: string) {
-  return key.startsWith(`closet/${userId}/`) && !key.includes("..");
+// Every garment has its own folder, and each view is one slot in it:
+//   closet/{userId}/{itemId}/{view}.png
+// The user id prefix keeps each user's files apart.
+export function closetImageKey(
+  userId: string,
+  itemId: string,
+  view: "front" | "side",
+) {
+  return `closet/${userId}/${itemId}/${view}.png`;
 }
 
 export function uploadUrl(key: string, contentType: string) {
