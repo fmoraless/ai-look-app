@@ -22,6 +22,9 @@ module.exports = {
   // Modal scrim. Always paired with opacity (bg-backdrop opacity-40).
   backdrop: palette.ink,
 
+  // Error messages and destructive text. Pair with bg-surface, never on a fill.
+  danger: palette.danger,
+
   disabled: palette.fog,
   disabledForeground: palette.silver,
 };

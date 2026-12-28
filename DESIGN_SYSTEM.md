@@ -69,6 +69,7 @@ Pick the role by **what the element is**, not by how it looks.
 | Modal backdrop (scrim)                         | `bg-backdrop opacity-40`              | `backdrop`           | `ink`    | `#201D30` |
 | Disabled control fill and outline              | `bg-disabled` / `border-disabled`     | `disabled`           | `fog`    | `#E2E0E9` |
 | Content on a disabled control                  | `text-disabled-foreground`            | `disabledForeground` | `silver` | `#9692A8` |
+| Error messages                                 | `text-danger`                         | `danger`             | `danger` | `#C2344A` |
 
 Notes:
 
